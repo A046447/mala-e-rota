@@ -1,23 +1,36 @@
-# Mala & Rota — validação de viagem
+# Mala & Rota
 
-Pequena parte do trabalho Mala & Rota, uma aplicação Android feita em Kotlin e Jetpack Compose. Este repositório partilha apenas a validação das datas da viagem e do número de viajantes, com os respetivos testes automáticos.
+Parte do projeto académico Mala & Rota, desenvolvido em Kotlin para Android com Jetpack Compose. O repositório reúne a validação da viagem e alguns ficheiros Kotlin reais retirados do projeto Android.
 
-## O que valida
+## Validação da viagem
+
+O módulo Kotlin autónomo valida:
 
 - Datas reais no formato `dd/MM/aaaa`.
-- Data de regresso igual ou posterior à partida.
-- Duração máxima de 60 dias, contando o primeiro e o último dia.
-- Número de viajantes como inteiro positivo.
-- Casos de ano bissexto, formato inválido, datas invertidas e valores vazios ou inválidos.
+- Regresso igual ou posterior à partida.
+- Duração máxima de 60 dias, incluindo o primeiro e o último dia.
+- Número de viajantes inteiro e positivo.
 
-## Executar os testes
+Os testes automáticos dessa validação encontram-se em `src/test/kotlin`.
 
-Abre esta pasta como projeto Gradle no Android Studio e executa a tarefa `test`. Se tiveres o Gradle instalado, também podes correr:
+## Ficheiros Android
+
+Em `android/app/src/main/java/com/example/malaerota` estão três ficheiros copiados do projeto Android:
+
+- `LocalDatabase.kt`: base de dados local SQLite com Room.
+- `WeatherApi.kt`: consulta meteorológica através da API pública Open-Meteo.
+- `LocalAuth.kt`: gestão de contas locais no dispositivo.
+
+Estes ficheiros pertencem à aplicação Android original e dependem das bibliotecas e de outros componentes desse projeto. O repositório não inclui a aplicação completa nem pode compilar esses três ficheiros Android isoladamente.
+
+## Testes da validação
+
+Abre a pasta como projeto Gradle no Android Studio e executa a tarefa `test`. Também podes correr:
 
 ```sh
 gradle test
 ```
 
-## Âmbito
+## Âmbito e privacidade
 
-O repositório contém um exemplo autónomo desta funcionalidade e dos seus testes. Não contém a aplicação completa, a base de dados com dados de utilização, credenciais, configurações privadas, nem os registos dos participantes nos testes de usabilidade.
+Este repositório contém apenas uma parte do código. Não inclui a base de dados com dados de utilização, credenciais ou chaves privadas, configurações privadas, nem registos dos participantes nos testes de usabilidade.
