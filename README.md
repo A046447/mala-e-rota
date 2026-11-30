@@ -21,6 +21,7 @@ Em `android/app/src/main/java/com/example/malaerota` estão três ficheiros copi
 - `WeatherApi.kt`: consulta meteorológica através da API pública Open-Meteo.
 - `LocalAuth.kt`: gestão de contas locais no dispositivo.
 - `ItineraryScreen.kt`: ecrã para consultar e organizar atividades do itinerário.
+- `OpeningScreen.kt` e `TripsScreen.kt`: abertura da app e lista inicial de viagens.
 
 Estes ficheiros pertencem à aplicação Android original e dependem das bibliotecas e de outros componentes desse projeto. O repositório não inclui a aplicação completa nem pode compilar esses três ficheiros Android isoladamente.
 
