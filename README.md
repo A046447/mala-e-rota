@@ -20,6 +20,7 @@ Em `android/app/src/main/java/com/example/malaerota` estão três ficheiros copi
 - `LocalDatabase.kt`: base de dados local SQLite com Room.
 - `WeatherApi.kt`: consulta meteorológica através da API pública Open-Meteo.
 - `LocalAuth.kt`: gestão de contas locais no dispositivo.
+- `ItineraryScreen.kt`: ecrã para consultar e organizar atividades do itinerário.
 
 Estes ficheiros pertencem à aplicação Android original e dependem das bibliotecas e de outros componentes desse projeto. O repositório não inclui a aplicação completa nem pode compilar esses três ficheiros Android isoladamente.
 
