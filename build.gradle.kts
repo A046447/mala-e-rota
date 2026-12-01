@@ -1,15 +1,8 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
-    kotlin("jvm") version "2.2.10"
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.kotlin.ksp) apply false
 }
 
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    testImplementation("junit:junit:4.13.2")
-}
-
-tasks.test {
-    useJUnit()
-}

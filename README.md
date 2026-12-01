@@ -1,38 +1,30 @@
 # Mala & Rota
 
-Parte do projeto académico Mala & Rota, desenvolvido em Kotlin para Android com Jetpack Compose. O repositório reúne a validação da viagem e alguns ficheiros Kotlin reais retirados do projeto Android.
+Projeto Android da aplicação Mala & Rota, desenvolvido em Kotlin e Jetpack Compose.
 
-## Validação da viagem
+## Abrir e executar
 
-O módulo Kotlin autónomo valida:
+1. Descarrega o repositório como ZIP e extrai a pasta.
+2. No Android Studio, abre a pasta principal que contém `settings.gradle.kts`.
+3. Aguarda a sincronização do Gradle e instala o Android SDK 37 se o Android Studio o pedir.
+4. Escolhe um emulador ou dispositivo e executa a configuração `app`.
 
-- Datas reais no formato `dd/MM/aaaa`.
-- Regresso igual ou posterior à partida.
-- Duração máxima de 60 dias, incluindo o primeiro e o último dia.
-- Número de viajantes inteiro e positivo.
+Para compilar e executar os testes unitários no Windows:
 
-Os testes automáticos dessa validação encontram-se em `src/test/kotlin`.
-
-## Ficheiros Android
-
-Em `android/app/src/main/java/com/example/malaerota` estão três ficheiros copiados do projeto Android:
-
-- `LocalDatabase.kt`: base de dados local SQLite com Room.
-- `WeatherApi.kt`: consulta meteorológica através da API pública Open-Meteo.
-- `LocalAuth.kt`: gestão de contas locais no dispositivo.
-- `ItineraryScreen.kt`: ecrã para consultar e organizar atividades do itinerário.
-- `OpeningScreen.kt` e `TripsScreen.kt`: abertura da app e lista inicial de viagens.
-
-Estes ficheiros pertencem à aplicação Android original e dependem das bibliotecas e de outros componentes desse projeto. O repositório não inclui a aplicação completa nem pode compilar esses três ficheiros Android isoladamente.
-
-## Testes da validação
-
-Abre a pasta como projeto Gradle no Android Studio e executa a tarefa `test`. Também podes correr:
-
-```sh
-gradle test
+```powershell
+.\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-## Âmbito e privacidade
+O APK de depuração é criado em `app/build/outputs/apk/debug/app-debug.apk`.
 
-Este repositório contém apenas uma parte do código. Não inclui a base de dados com dados de utilização, credenciais ou chaves privadas, configurações privadas, nem registos dos participantes nos testes de usabilidade.
+## Incluído
+
+- Os ecrãs e funcionalidades da aplicação.
+- Base de dados local SQLite através de Room.
+- Autenticação local no dispositivo; não é uma conta na nuvem.
+- Consulta meteorológica Open-Meteo e conversão de moeda através de APIs.
+- Testes unitários da aplicação e validação de datas, duração máxima de 60 dias e número de viajantes.
+
+## Privacidade e limites
+
+O repositório não contém a base de dados de utilização, configurações locais do Android Studio, chaves privadas ou registos de participantes. O ficheiro `local.properties` é criado pelo Android Studio em cada computador. A autenticação e os dados ficam neste dispositivo; não há sincronização com uma conta online.
