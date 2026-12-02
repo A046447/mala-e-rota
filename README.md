@@ -4,21 +4,20 @@ Projeto Android em Kotlin e Jetpack Compose, desenvolvido por etapas.
 
 ## Estado atual
 
-A app já permite registar um destino e vê-lo na lista de viagens. Nesta primeira funcionalidade, os dados ficam em memória e desaparecem ao fechar a aplicação.
+O ecrã principal permite criar viagens e vê-las numa lista. Por enquanto, essa lista fica em memória e é reiniciada ao fechar a aplicação.
 
-## Ficheiros desta etapa
+Também estão preparados três ficheiros para etapas seguintes:
 
-- `Trip.kt`: modelo simples de uma viagem.
-- `TripFormScreen.kt`: formulário para adicionar um destino e validar o campo obrigatório.
-- `TripListScreen.kt`: ecrã inicial, lista de destinos e abertura do formulário.
+- `LocalDatabase.kt`: base SQLite com Room para viagens; ainda não está ligada à lista principal.
+- `LocalAuth.kt`: criação de contas e início de sessão locais; o ecrã ainda não está ligado ao arranque da app.
+- `WeatherApi.kt`: consulta meteorológica Open-Meteo; ainda não é apresentada nos ecrãs.
 
 ## Próximas etapas
 
-1. Guardar as viagens numa base de dados local.
-2. Acrescentar datas e número de viajantes.
-3. Criar o itinerário e a lista da mala.
-4. Acrescentar despesas e reservas.
-5. Integrar APIs.
+1. Ligar a lista de viagens à base SQLite.
+2. Escolher e ligar o fluxo de autenticação local.
+3. Mostrar o tempo no detalhe de uma viagem.
+4. Acrescentar datas, itinerário, mala, despesas e reservas.
 
 ## Abrir e executar
 
