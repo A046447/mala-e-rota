@@ -17,7 +17,7 @@ Para compilar e executar os testes unitários no Windows:
 
 O APK de depuração é criado em `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Incluído
+## Documentação adicional\n\n- [Estrutura e integrações](docs/INTEGRACOES.md)\n- [Guião de testes manuais](docs/TESTES_MANUAIS.md)\n\n## Incluído
 
 - Os ecrãs e funcionalidades da aplicação.
 - Base de dados local SQLite através de Room.
