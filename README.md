@@ -1,24 +1,30 @@
 # Mala & Rota
 
-Projeto Android em Kotlin e Jetpack Compose, iniciado de forma incremental.
+Projeto Android em Kotlin e Jetpack Compose, desenvolvido por etapas.
 
 ## Estado atual
 
-Esta primeira etapa contém apenas o ecrã inicial e a estrutura mínima para executar a aplicação. As funcionalidades de viagens, itinerário, mala, despesas, reservas, autenticação local e APIs ainda não estão implementadas nesta versão.
+A app já permite registar um destino e vê-lo na lista de viagens. Nesta primeira funcionalidade, os dados ficam em memória e desaparecem ao fechar a aplicação.
+
+## Ficheiros desta etapa
+
+- `Trip.kt`: modelo simples de uma viagem.
+- `TripFormScreen.kt`: formulário para adicionar um destino e validar o campo obrigatório.
+- `TripListScreen.kt`: ecrã inicial, lista de destinos e abertura do formulário.
 
 ## Próximas etapas
 
-1. Criar e listar viagens.
-2. Guardar viagens localmente.
-3. Acrescentar o itinerário e a lista da mala.
+1. Guardar as viagens numa base de dados local.
+2. Acrescentar datas e número de viajantes.
+3. Criar o itinerário e a lista da mala.
 4. Acrescentar despesas e reservas.
-5. Integrar os serviços externos necessários.
+5. Integrar APIs.
 
 ## Abrir e executar
 
-Abre a pasta que contém `settings.gradle.kts` no Android Studio, aguarda a sincronização do Gradle e instala o Android SDK 37 se for pedido.
+Abre a pasta que contém `settings.gradle.kts` no Android Studio e instala o Android SDK 37 se for pedido.
 
-No Windows, compila e executa os testes unitários com:
+No Windows:
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug
