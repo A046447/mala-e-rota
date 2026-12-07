@@ -90,7 +90,29 @@ fun TripListScreen(
                     onOpenItinerary = { currentPage = TripPage.ITINERARY },
                     onOpenPacking = { currentPage = TripPage.PACKING },
                     onOpenExpenses = { currentPage = TripPage.EXPENSES },
-                    onEditTrip = { editingTripId = selectedTrip.id; showForm = true }
+                    onEditTrip = { editingTripId = selectedTrip.id; showForm = true },
+                    onAddPackingSuggestions = { suggestions ->
+                        var added = 0
+                        updateTrip(selectedTrip.id) { trip ->
+                            val items = trip.packingItems.toMutableList()
+                            suggestions.forEach { suggestion ->
+                                if (items.none { it.name.trim().equals(suggestion.name, ignoreCase = true) }) {
+                                    val id = (items.maxOfOrNull { it.id } ?: 0) + 1
+                                    items.add(
+                                        PackingEntry(
+                                            id = id,
+                                            name = suggestion.name,
+                                            category = suggestion.category,
+                                            quantity = suggestion.quantity,
+                                        )
+                                    )
+                                    added++
+                                }
+                            }
+                            trip.copy(packingItems = items)
+                        }
+                        added
+                    }
                 )
                 TripPage.ITINERARY -> ItineraryScreen(
                     destination = selectedTrip.destination,

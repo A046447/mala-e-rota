@@ -7,6 +7,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 
 internal data class WeatherConditions(
@@ -18,6 +19,57 @@ internal data class WeatherConditions(
     val windKmh: Double,
     val weatherCode: Int,
 )
+
+data class PackingSuggestion(
+    val name: String,
+    val category: String,
+    val quantity: Int,
+    val reason: String,
+)
+
+/** Checklist based on trip duration, transport and the latest weather lookup. */
+internal fun packingSuggestions(trip: Trip, weather: WeatherConditions?): List<PackingSuggestion> {
+    val days = runCatching {
+        val start = LocalDate.parse(trip.departureDate)
+        val end = LocalDate.parse(trip.returnDate)
+        java.time.temporal.ChronoUnit.DAYS.between(start, end).toInt().plus(1).coerceIn(1, 60)
+    }.getOrDefault(1)
+    val suggestions = linkedMapOf<String, PackingSuggestion>()
+    fun add(name: String, category: String, quantity: Int = 1, reason: String) {
+        suggestions[name.lowercase()] = PackingSuggestion(name, category, quantity.coerceAtLeast(1), reason)
+    }
+
+    add("Documento de identificação", "Documentos", reason = "Essencial para a viagem")
+    add("Carregador do telemóvel", "Eletrónica", reason = "Útil durante toda a viagem")
+    add("Artigos de higiene", "Higiene", reason = "Quantidade ajustada a $days ${if (days == 1) "dia" else "dias"}")
+    add("Roupa interior", "Roupa", days, "Uma muda por dia")
+    add("Camisolas", "Roupa", ((days + 1) / 2).coerceAtLeast(1), "Quantidade ajustada à duração")
+
+    val transport = trip.transport.lowercase()
+    when {
+        "avi" in transport -> add("Bilhete ou cartão de embarque", "Documentos", reason = "Ter o bilhete acessível")
+        "comboio" in transport || "trem" in transport -> add("Bilhete de comboio", "Documentos", reason = "Ter o bilhete acessível")
+        "autocarro" in transport || "onibus" in transport || "ônibus" in transport -> add("Bilhete de autocarro", "Documentos", reason = "Ter o bilhete acessível")
+        "carro" in transport -> add("Carta de condução", "Documentos", reason = "Necessária para conduzir")
+    }
+
+    if (weather != null) {
+        if (weather.temperatureC >= 25) {
+            add("Protetor solar", "Higiene", reason = "Temperatura atual elevada no destino")
+            add("Boné ou chapéu", "Roupa", reason = "Ajuda a proteger do sol")
+        }
+        if (weather.temperatureC < 12 || weather.feelsLikeC < 10) {
+            add("Casaco quente", "Roupa", reason = "Temperatura atual baixa no destino")
+        }
+        if (weather.precipitationMm >= 0.5 || weather.weatherCode in setOf(51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99)) {
+            add("Guarda-chuva", "Outros", reason = "Há precipitação nas condições atuais")
+        }
+        if (weather.windKmh >= 35) {
+            add("Casaco corta-vento", "Roupa", reason = "Vento forte nas condições atuais")
+        }
+    }
+    return suggestions.values.toList()
+}
 
 /** Current weather lookup for trip destinations using Open-Meteo's public APIs. */
 internal object WeatherApi {
