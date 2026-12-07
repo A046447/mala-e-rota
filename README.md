@@ -1,31 +1,29 @@
 # Mala & Rota
 
-Projeto Android em Kotlin e Jetpack Compose, desenvolvido por etapas.
+Aplicação Android desenvolvida em Kotlin e Jetpack Compose para organizar viagens.
 
-## Ecrãs atualmente disponíveis
+## O que já funciona
 
-- **As minhas viagens:** criar uma viagem indicando o destino.
-- **Resumo da viagem:** abrir uma viagem e consultar contagens e totais.
-- **Itinerário:** adicionar atividades.
-- **Lista da mala:** adicionar artigos e marcar os que já estão preparados.
-- **Despesas:** registar um valor e consultar o total.
+- Criar e editar viagens num formulário com destino, datas, viajantes, transporte, alojamento e orçamento.
+- Validar datas, limite de 60 dias e número de viajantes.
+- Organizar atividades, artigos da mala e despesas.
+- Guardar os dados localmente com Room/SQLite.
+- Autenticar com Firebase Authentication e sincronizar viagens no Firestore quando há ligação à Internet.
+- Continuar a consultar e alterar dados locais sem ligação; as alterações pendentes são sincronizadas quando a ligação regressa.
+- Usar o tema verde da Mala & Rota.
 
-Os dados destas listas ficam em memória e desaparecem ao fechar a aplicação. `LocalDatabase.kt` prepara uma base de dados Room para viagens, mas ainda não está ligada ao ecrã principal. A autenticação local e a consulta meteorológica também estão preparadas, mas ainda não integradas no fluxo da app.
+## Configuração Firebase
 
-## Próximas etapas
-
-1. Ligar as viagens à base SQLite.
-2. Guardar também atividades, artigos e despesas.
-3. Acrescentar datas e número de viajantes.
-4. Adicionar reservas e integrar os serviços externos nos ecrãs.
+O projeto inclui `app/google-services.json` para apontar à aplicação Firebase usada no trabalho. As regras do Firestore estão em `firestore.rules`; para publicar alterações às regras, usa o Firebase CLI ou a consola Firebase.
 
 ## Abrir e executar
 
-Abre a pasta que contém `settings.gradle.kts` no Android Studio e instala o Android SDK 37 se for pedido.
+Abre a pasta do repositório no Android Studio e instala o Android SDK indicado pelo Gradle, se for pedido.
 
 No Windows:
 
 ```powershell
-.\gradlew.bat testDebugUnitTest assembleDebug
+.\gradlew.bat :app:assembleDebug
 ```
 
+A base de dados Room é local. O Firestore é uma cópia sincronizada para contas autenticadas; quando não há rede, a app continua a usar os dados locais.

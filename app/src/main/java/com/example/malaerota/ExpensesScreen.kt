@@ -26,12 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
-data class ExpenseEntry(
-    val id: Int,
-    val description: String,
-    val amount: Double
-)
-
 @Composable
 fun ExpensesScreen(
     destination: String,

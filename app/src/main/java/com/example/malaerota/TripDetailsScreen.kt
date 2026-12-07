@@ -28,7 +28,8 @@ fun TripDetailsScreen(
     onBack: () -> Unit,
     onOpenItinerary: () -> Unit,
     onOpenPacking: () -> Unit,
-    onOpenExpenses: () -> Unit
+    onOpenExpenses: () -> Unit,
+    onEditTrip: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -51,6 +52,9 @@ fun TripDetailsScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (onEditTrip != null) {
+            TextButton(onClick = onEditTrip) { Text("Editar dados da viagem") }
+        }
         Spacer(Modifier.height(20.dp))
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(18.dp)) {

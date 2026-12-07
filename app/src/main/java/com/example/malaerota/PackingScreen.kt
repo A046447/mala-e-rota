@@ -27,12 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-data class PackingEntry(
-    val id: Int,
-    val name: String,
-    val packed: Boolean = false
-)
-
 @Composable
 fun PackingScreen(
     destination: String,

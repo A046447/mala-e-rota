@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "671934443934",
+    "project_id": "mala-e-rota",
+    "storage_bucket": "mala-e-rota.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:671934443934:android:a787e0d473fc73f435e68f",
+        "android_client_info": {
+          "package_name": "com.example.malaerota"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuqyn_rsP2xlEo2bBZsDc55Ab-QVBMG_Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
