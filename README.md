@@ -2,22 +2,22 @@
 
 Projeto Android em Kotlin e Jetpack Compose, desenvolvido por etapas.
 
-## Estado atual
+## Ecrãs atualmente disponíveis
 
-O ecrã principal permite criar viagens e vê-las numa lista. Por enquanto, essa lista fica em memória e é reiniciada ao fechar a aplicação.
+- **As minhas viagens:** criar uma viagem indicando o destino.
+- **Resumo da viagem:** abrir uma viagem e consultar contagens e totais.
+- **Itinerário:** adicionar atividades.
+- **Lista da mala:** adicionar artigos e marcar os que já estão preparados.
+- **Despesas:** registar um valor e consultar o total.
 
-Também estão preparados três ficheiros para etapas seguintes:
-
-- `LocalDatabase.kt`: base SQLite com Room para viagens; ainda não está ligada à lista principal.
-- `LocalAuth.kt`: criação de contas e início de sessão locais; o ecrã ainda não está ligado ao arranque da app.
-- `WeatherApi.kt`: consulta meteorológica Open-Meteo; ainda não é apresentada nos ecrãs.
+Os dados destas listas ficam em memória e desaparecem ao fechar a aplicação. `LocalDatabase.kt` prepara uma base de dados Room para viagens, mas ainda não está ligada ao ecrã principal. A autenticação local e a consulta meteorológica também estão preparadas, mas ainda não integradas no fluxo da app.
 
 ## Próximas etapas
 
-1. Ligar a lista de viagens à base SQLite.
-2. Escolher e ligar o fluxo de autenticação local.
-3. Mostrar o tempo no detalhe de uma viagem.
-4. Acrescentar datas, itinerário, mala, despesas e reservas.
+1. Ligar as viagens à base SQLite.
+2. Guardar também atividades, artigos e despesas.
+3. Acrescentar datas e número de viajantes.
+4. Adicionar reservas e integrar os serviços externos nos ecrãs.
 
 ## Abrir e executar
 
