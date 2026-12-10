@@ -146,6 +146,10 @@ fun TripEntity.toTrip(): Trip {
         budgetBreakdown = details.optJSONObject("budgetBreakdown")?.let { values ->
             buildMap { values.keys().forEach { key -> put(key, values.optDouble(key, 0.0)) } }
         }.orEmpty(),
+        interests = details.optJSONArray("interests")?.let { values ->
+            List(values.length()) { index -> values.optString(index) }.filter(String::isNotBlank)
+        }.orEmpty(),
+        pace = details.optString("pace", "Equilibrado"),
         activities = activitiesJson.toActivityList(),
         packingItems = packingJson.toPackingList(),
         expenses = expensesJson.toExpenseList(),
@@ -171,6 +175,8 @@ fun Trip.toEntity(ownerUid: String, pendingSync: Boolean = true): TripEntity = T
         .put("accommodation", accommodation)
         .put("budget", budget)
         .put("budgetBreakdown", JSONObject(budgetBreakdown))
+        .put("interests", JSONArray(interests))
+        .put("pace", pace)
         .put("archived", archived)
         .toString(),
     reservationsJson = reservations.reservationsToJson(),

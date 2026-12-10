@@ -7,6 +7,7 @@ Aplicação Android desenvolvida em Kotlin e Jetpack Compose para planear e orga
 - Criar e editar viagens, com validação das datas, duração máxima de 60 dias e número de viajantes.
 - Guardar transporte, local de partida, alojamento, orçamento e distribuição por categorias.
 - Organizar atividades por dia e rever atividades quando a viagem é encurtada.
+- Guardar interesses e o ritmo preferido de cada viagem, ordenar locais sugeridos por essas escolhas e pela previsão de cada dia.
 - Gerar uma lista de bagagem baseada na duração, nos viajantes e no transporte; consultar sugestões meteorológicas quando existe previsão para as datas da viagem.
 - Procurar atrações, restaurantes e opções de alojamento registadas no OpenStreetMap. A pesquisa de alojamento não apresenta preços nem disponibilidade em tempo real.
 - Registar despesas e reservas, consultar a informação offline e ver o balanço da viagem.

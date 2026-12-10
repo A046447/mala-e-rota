@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,10 @@ import kotlinx.coroutines.launch
 fun PlacesScreen(
     destination: String,
     dayCount: Int,
+    interests: List<String>,
+    pace: String,
+    departureDate: String,
+    returnDate: String,
     onAddToItinerary: (String, Int) -> Unit,
     onSaveAccommodation: (String) -> Unit,
     onBack: () -> Unit,
@@ -43,6 +48,45 @@ fun PlacesScreen(
     var loading by remember(destination) { mutableStateOf(false) }
     var selectedDay by remember { mutableIntStateOf(1) }
     var searchType by remember(destination) { mutableStateOf(initialSearchType) }
+    var tripWeather by remember(destination, departureDate, returnDate) { mutableStateOf<TripWeatherSummary?>(null) }
+    var forecastMessage by remember(destination, departureDate, returnDate) { mutableStateOf("A consultar a previsão para a viagem…") }
+    val dayWeather = tripWeather?.days?.getOrNull(selectedDay - 1)
+    val indoorCategories = setOf("Museu", "Galeria", "História e património", "Restaurante", "Café")
+    val weatherSortedPlaces = remember(places, dayWeather, pace) {
+        val rainExpected = (dayWeather?.precipitationProbability ?: 0) >= 40
+        places.sortedWith(
+            compareBy<PlaceSuggestion> { place ->
+                when {
+                    dayWeather == null -> 1
+                    rainExpected && place.category in indoorCategories -> 0
+                    !rainExpected && place.category !in indoorCategories -> 0
+                    else -> 1
+                }
+            }.thenBy { place ->
+                when (pace) {
+                    "Calmo" -> if (place.category in setOf("Museu", "Galeria", "Miradouro", "Café")) 0 else 1
+                    "Intenso" -> if (place.category in setOf("Atividade ao ar livre", "Ponto de interesse", "Parque")) 0 else 1
+                    else -> 0
+                }
+            }.thenBy { it.name.lowercase() }
+        )
+    }
+    val visiblePlaces = weatherSortedPlaces
+
+    LaunchedEffect(destination, departureDate, returnDate) {
+        forecastMessage = "A consultar a previsão para a viagem…"
+        try {
+            tripWeather = WeatherApi.forecastForTrip(destination, departureDate, returnDate)
+            forecastMessage = if (tripWeather == null)
+                "A previsão para estas datas ainda não está disponível. Consulta novamente até 16 dias antes da partida."
+            else ""
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            tripWeather = null
+            forecastMessage = "Não foi possível consultar a previsão. As sugestões continuam disponíveis sem este ajuste."
+        }
+    }
 
     AppPage(if (searchType == PlaceSearchType.ACTIVITIES) "Atividades no destino" else "Alojamentos no destino", destination, backLabel, onBack) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -64,10 +108,31 @@ fun PlacesScreen(
                 FilterChip(selected = selectedDay == day, onClick = { selectedDay = day }, label = { Text("Dia $day") })
             }
         }
+        if (searchType == PlaceSearchType.ACTIVITIES) {
+            AppCard {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("Sugestões para o dia $selectedDay · ${tripDateForDay(
+                        Trip(id = "suggestion", destination = destination, departureDate = departureDate, returnDate = returnDate),
+                        selectedDay
+                    )}", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (dayWeather == null) forecastMessage
+                        else "${dayWeather.minimumC.toInt()}–${dayWeather.maximumC.toInt()} °C · ${dayWeather.precipitationProbability}% de probabilidade de chuva. As sugestões interiores ou exteriores são ordenadas de acordo com esta previsão.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "Interesses: ${interests.joinToString().ifBlank { "todos" }} · Ritmo: $pace",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
         Button(enabled = !loading, onClick = {
             loading = true; error = ""
             scope.launch {
-                try { places = PlacesApi.find(destination, searchType) }
+                try { places = PlacesApi.find(destination, searchType, if (searchType == PlaceSearchType.ACTIVITIES) interests else emptyList()) }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (e: Exception) { error = e.localizedMessage ?: "Não foi possível procurar locais." }
                 finally { loading = false }
@@ -83,7 +148,7 @@ fun PlacesScreen(
             Text("${places.size} sugestões", style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold)
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(places, key = { it.name }) { place ->
+                items(visiblePlaces, key = { it.name }) { place ->
                     AppCard {
                         Column(Modifier.fillMaxWidth().padding(14.dp)) {
                             Text(place.category.uppercase(), style = MaterialTheme.typography.labelSmall,

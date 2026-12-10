@@ -144,6 +144,10 @@ fun TripListScreen(
             TripPage.PLACES -> PlacesScreen(
                 destination = selectedTrip.destination,
                 dayCount = tripDayCount(selectedTrip),
+                interests = selectedTrip.interests,
+                pace = selectedTrip.pace,
+                departureDate = selectedTrip.departureDate,
+                returnDate = selectedTrip.returnDate,
                 onAddToItinerary = { title, day -> updateTrip(selectedTrip.id) { trip ->
                     val id = (trip.activities.maxOfOrNull { it.id } ?: 0) + 1
                     trip.copy(activities = trip.activities + TripActivity(id, day, title = title, location = title))
@@ -324,7 +328,8 @@ fun TripListScreen(
                 val trip = Trip(id = UUID.randomUUID().toString(), destination = values.destination,
                     departureDate = values.departure, returnDate = values.returnDate, travelers = values.travelers,
                     transport = values.transport, departureLocation = values.departureLocation,
-                    accommodation = values.accommodation, budget = values.budget, budgetBreakdown = values.budgetBreakdown)
+                    accommodation = values.accommodation, budget = values.budget, budgetBreakdown = values.budgetBreakdown,
+                    interests = values.interests, pace = values.pace)
                 trips.add(trip); repository.saveTrip(trip)
                 selectedTripId = trip.id; currentPage = TripPage.DETAILS
             } else {
@@ -337,7 +342,8 @@ fun TripListScreen(
                 } else updateTrip(editing.id) { it.copy(destination = values.destination, departureDate = values.departure,
                     returnDate = values.returnDate, travelers = values.travelers, transport = values.transport,
                     departureLocation = values.departureLocation, accommodation = values.accommodation,
-                    budget = values.budget, budgetBreakdown = values.budgetBreakdown) }
+                    budget = values.budget, budgetBreakdown = values.budgetBreakdown,
+                    interests = values.interests, pace = values.pace) }
             }
             showForm = false; editingTripId = null
         }
@@ -362,6 +368,7 @@ fun TripListScreen(
                             transport = edit.values.transport, departureLocation = edit.values.departureLocation,
                             accommodation = edit.values.accommodation, budget = edit.values.budget,
                             budgetBreakdown = edit.values.budgetBreakdown,
+                            interests = edit.values.interests, pace = edit.values.pace,
                             activities = current.activities.mapNotNull { activity ->
                                 if (activity.day <= newDayCount) activity
                                 else choices[activity.id]?.let { newDay -> activity.copy(day = newDay) }

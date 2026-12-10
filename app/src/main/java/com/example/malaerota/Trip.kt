@@ -11,6 +11,8 @@ data class Trip(
     val accommodation: String = "",
     val budget: Double = 0.0,
     val budgetBreakdown: Map<String, Double> = emptyMap(),
+    val interests: List<String> = emptyList(),
+    val pace: String = "Equilibrado",
     val activities: List<TripActivity> = emptyList(),
     val packingItems: List<PackingEntry> = emptyList(),
     val expenses: List<ExpenseEntry> = emptyList(),

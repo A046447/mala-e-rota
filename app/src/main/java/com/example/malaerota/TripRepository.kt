@@ -145,6 +145,8 @@ private fun Trip.toCloudMap(): Map<String, Any> = mapOf(
     "accommodation" to accommodation,
     "budget" to budget,
     "budgetBreakdown" to budgetBreakdown,
+    "interests" to interests,
+    "pace" to pace,
     "archived" to archived,
     "activities" to activities.map { a -> mapOf(
         "id" to a.id, "day" to a.day, "time" to a.time, "title" to a.title,
@@ -244,6 +246,8 @@ private fun DocumentSnapshot.toTripOrNull(): Trip? {
         budgetBreakdown = (get("budgetBreakdown") as? Map<*, *>)
             ?.mapNotNull { (key, value) -> (key as? String)?.let { it to ((value as? Number)?.toDouble() ?: 0.0) } }
             ?.toMap().orEmpty(),
+        interests = (get("interests") as? List<*>)?.filterIsInstance<String>().orEmpty(),
+        pace = getString("pace") ?: "Equilibrado",
         activities = activities,
         packingItems = packingItems,
         expenses = expenses,

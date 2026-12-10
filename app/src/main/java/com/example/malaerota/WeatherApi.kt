@@ -27,6 +27,15 @@ internal data class TripWeatherSummary(
     val maximumC: Double,
     val precipitationProbabilityMax: Int,
     val weatherCode: Int,
+    val days: List<TripWeatherDay>,
+)
+
+internal data class TripWeatherDay(
+    val date: String,
+    val minimumC: Double,
+    val maximumC: Double,
+    val precipitationProbability: Int,
+    val weatherCode: Int,
 )
 
 /** Current weather lookup for trip destinations using Open-Meteo's public APIs. */
@@ -113,12 +122,14 @@ internal object WeatherApi {
             val dates = daily.optJSONArray("time") ?: return@withContext null
             val selected = (0 until dates.length()).mapNotNull { index ->
                 val date = dates.optString(index)
-                if (date < startDate || date > endDate) return@mapNotNull null
-                val min = daily.optJSONArray("temperature_2m_min")?.optDouble(index) ?: return@mapNotNull null
-                val max = daily.optJSONArray("temperature_2m_max")?.optDouble(index) ?: return@mapNotNull null
+                if (date < start.toString() || date > end.toString()) return@mapNotNull null
+                val min = daily.optJSONArray("temperature_2m_min")?.optDouble(index, Double.NaN)
+                    ?.takeIf(Double::isFinite) ?: return@mapNotNull null
+                val max = daily.optJSONArray("temperature_2m_max")?.optDouble(index, Double.NaN)
+                    ?.takeIf(Double::isFinite) ?: return@mapNotNull null
                 val rain = daily.optJSONArray("precipitation_probability_max")?.optInt(index) ?: 0
                 val code = daily.optJSONArray("weather_code")?.optInt(index) ?: -1
-                listOf(min, max, rain.toDouble(), code.toDouble())
+                TripWeatherDay(date, min, max, rain, code)
             }
             val tripDays = java.time.temporal.ChronoUnit.DAYS.between(start, end).toInt() + 1
             if (selected.size != tripDays) return@withContext null
@@ -126,10 +137,11 @@ internal object WeatherApi {
                 location = locationName,
                 firstDay = startDate,
                 lastDay = endDate,
-                minimumC = selected.minOf { it[0] },
-                maximumC = selected.maxOf { it[1] },
-                precipitationProbabilityMax = selected.maxOf { it[2].toInt() },
-                weatherCode = selected.maxByOrNull { it[2] }?.get(3)?.toInt() ?: selected.first()[3].toInt(),
+                minimumC = selected.minOf { it.minimumC },
+                maximumC = selected.maxOf { it.maximumC },
+                precipitationProbabilityMax = selected.maxOf { it.precipitationProbability },
+                weatherCode = selected.maxByOrNull { it.precipitationProbability }?.weatherCode ?: selected.first().weatherCode,
+                days = selected,
             )
         }
 

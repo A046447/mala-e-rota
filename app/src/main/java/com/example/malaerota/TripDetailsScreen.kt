@@ -58,6 +58,9 @@ fun TripDetailsScreen(
                     Text(dateSummary, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text("${if (trip.travelers == 1) "1 viajante" else "${trip.travelers} viajantes"} · $count ${if (count == 1) "dia" else "dias"}${if (trip.transport.isNotBlank()) " · ${trip.transport}" else ""}",
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Ritmo: ${trip.pace} · Interesses: ${trip.interests.joinToString().ifBlank { "gerais" }}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (trip.accommodation.isNotBlank()) Text("Alojamento: ${trip.accommodation}",
                         style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = onEditTrip) { Text("Editar viagem") }

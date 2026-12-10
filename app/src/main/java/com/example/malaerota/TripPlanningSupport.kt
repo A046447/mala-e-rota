@@ -16,6 +16,14 @@ import kotlin.math.ceil
 
 private val dateFormats = listOf(DateTimeFormatter.ISO_LOCAL_DATE, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
 
+val tripInterestOptions = listOf(
+    "Museus e história",
+    "Natureza e miradouros",
+    "Comida e cafés",
+    "Atividades ao ar livre"
+)
+val tripPaceOptions = listOf("Calmo", "Equilibrado", "Intenso")
+
 fun parseTripDate(value: String): LocalDate? = dateFormats.firstNotNullOfOrNull { format ->
     try { LocalDate.parse(value.trim(), format) } catch (_: DateTimeParseException) { null }
 }
@@ -104,10 +112,15 @@ internal object PlacesApi {
     private val cache = ConcurrentHashMap<String, CachedPlaces>()
     private const val CACHE_MS = 6 * 60 * 60 * 1000L
 
-    suspend fun find(destination: String, type: PlaceSearchType = PlaceSearchType.ACTIVITIES): List<PlaceSuggestion> = withContext(Dispatchers.IO) {
+    suspend fun find(
+        destination: String,
+        type: PlaceSearchType = PlaceSearchType.ACTIVITIES,
+        interests: List<String> = emptyList()
+    ): List<PlaceSuggestion> = withContext(Dispatchers.IO) {
         val query = destination.trim()
         require(query.isNotEmpty()) { "Indica um destino para procurar locais." }
-        val cacheKey = "${type.name}:${query.lowercase()}"
+        val selectedInterests = interests.intersect(tripInterestOptions.toSet())
+        val cacheKey = "${type.name}:${query.lowercase()}:${selectedInterests.sorted().joinToString()}"
         cache[cacheKey]?.let { cached ->
             if (System.currentTimeMillis() - cached.savedAt < CACHE_MS) return@withContext cached.values
         }
@@ -118,14 +131,34 @@ internal object PlacesApi {
         val lat = location.getDouble("latitude")
         val lon = location.getDouble("longitude")
         val queryText = when (type) {
-            PlaceSearchType.ACTIVITIES -> """
-                [out:json][timeout:20];
-                (node(around:6000,$lat,$lon)[tourism~"^(attraction|museum|artwork|viewpoint)$"][name];
-                 way(around:6000,$lat,$lon)[tourism~"^(attraction|museum|artwork|viewpoint)$"][name];
-                 node(around:6000,$lat,$lon)[amenity~"^(restaurant|cafe)$"][name];
-                 way(around:6000,$lat,$lon)[amenity~"^(restaurant|cafe)$"][name];);
-                out center tags 30;
-            """.trimIndent()
+            PlaceSearchType.ACTIVITIES -> {
+                val wantsAll = selectedInterests.isEmpty()
+                val clauses = buildList {
+                    if (wantsAll || "Museus e história" in selectedInterests) {
+                        add("node(around:6000,$lat,$lon)[tourism~\"^(attraction|museum|artwork|gallery)$\"][name];")
+                        add("way(around:6000,$lat,$lon)[tourism~\"^(attraction|museum|artwork|gallery)$\"][name];")
+                        add("node(around:6000,$lat,$lon)[historic][name];")
+                        add("way(around:6000,$lat,$lon)[historic][name];")
+                    }
+                    if (wantsAll || "Natureza e miradouros" in selectedInterests) {
+                        add("node(around:6000,$lat,$lon)[tourism=\"viewpoint\"][name];")
+                        add("way(around:6000,$lat,$lon)[tourism=\"viewpoint\"][name];")
+                        add("node(around:6000,$lat,$lon)[leisure~\"^(park|garden)$\"][name];")
+                        add("way(around:6000,$lat,$lon)[leisure~\"^(park|garden)$\"][name];")
+                    }
+                    if (wantsAll || "Comida e cafés" in selectedInterests) {
+                        add("node(around:6000,$lat,$lon)[amenity~\"^(restaurant|cafe)$\"][name];")
+                        add("way(around:6000,$lat,$lon)[amenity~\"^(restaurant|cafe)$\"][name];")
+                    }
+                    if (wantsAll || "Atividades ao ar livre" in selectedInterests) {
+                        add("node(around:6000,$lat,$lon)[sport][name];")
+                        add("way(around:6000,$lat,$lon)[sport][name];")
+                        add("node(around:6000,$lat,$lon)[leisure~\"^(park|sports_centre|stadium)$\"][name];")
+                        add("way(around:6000,$lat,$lon)[leisure~\"^(park|sports_centre|stadium)$\"][name];")
+                    }
+                }
+                "[out:json][timeout:20];(${clauses.joinToString("\n")});out center tags 30;"
+            }
             PlaceSearchType.ACCOMMODATION -> """
                 [out:json][timeout:20];
                 (node(around:10000,$lat,$lon)[tourism~"^(hotel|hostel|guest_house|motel|apartment|chalet)$"][name];
@@ -151,9 +184,15 @@ internal object PlacesApi {
                 tourism == "chalet" -> "Chalé"
                 tourism == "museum" -> "Museu"
                 tourism == "viewpoint" -> "Miradouro"
+                tourism == "gallery" -> "Galeria"
+                tags.optString("historic").isNotBlank() -> "História e património"
                 tourism.isNotBlank() -> "Ponto de interesse"
                 amenity == "cafe" -> "Café"
                 amenity == "restaurant" -> "Restaurante"
+                tags.optString("sport").isNotBlank() -> "Atividade ao ar livre"
+                tags.optString("leisure") == "park" -> "Parque"
+                tags.optString("leisure") == "garden" -> "Jardim"
+                tags.optString("leisure").isNotBlank() -> "Atividade ao ar livre"
                 else -> "Local a visitar"
             }
             val detail = listOf(tags.optString("addr:street"), tags.optString("addr:city"))

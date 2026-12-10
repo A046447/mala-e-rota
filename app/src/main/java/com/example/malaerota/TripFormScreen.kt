@@ -1,6 +1,8 @@
 package com.example.malaerota
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -8,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -33,7 +36,9 @@ internal data class TripFormValues(
     val departureLocation: String,
     val accommodation: String,
     val budget: Double,
-    val budgetBreakdown: Map<String, Double>
+    val budgetBreakdown: Map<String, Double>,
+    val interests: List<String>,
+    val pace: String
 )
 
 private val tripBudgetCategories = listOf("Transporte", "Alojamento", "Alimentação", "Atividades e outros")
@@ -56,6 +61,8 @@ internal fun TripFormDialog(
     var allocations by remember(initial?.id) {
         mutableStateOf(tripBudgetCategories.associateWith { initial?.budgetBreakdown?.get(it)?.toString().orEmpty() })
     }
+    var interests by remember(initial?.id) { mutableStateOf(initial?.interests.orEmpty().toSet()) }
+    var pace by remember(initial?.id) { mutableStateOf(initial?.pace ?: "Equilibrado") }
     var error by remember { mutableStateOf("") }
 
     fun validateTrip(): TripFormValues? {
@@ -82,7 +89,8 @@ internal fun TripFormDialog(
         if (error.isNotBlank()) return null
         return TripFormValues(destination.trim(), start!!.format(DateTimeFormatter.ISO_LOCAL_DATE),
             end!!.format(DateTimeFormatter.ISO_LOCAL_DATE), count!!, transport.trim(), departureLocation.trim(),
-            accommodation.trim(), amount, parsed.filterValues { it > 0.0 })
+            accommodation.trim(), amount, parsed.filterValues { it > 0.0 },
+            interests.toList(), pace)
     }
 
     AlertDialog(
@@ -114,6 +122,36 @@ internal fun TripFormDialog(
                     tripBudgetCategories.forEach { category ->
                         OutlinedTextField(allocations[category].orEmpty(), { value -> allocations = allocations.toMutableMap().apply { put(category, value) }; error = "" },
                             Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("$category (€)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    }
+                    Text("O que gostas de fazer?", Modifier.padding(top = 14.dp),
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("Usamos estas escolhas para ordenar as sugestões de atividades.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    tripInterestOptions.chunked(2).forEach { rowOptions ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            rowOptions.forEach { option ->
+                                FilterChip(
+                                    selected = option in interests,
+                                    onClick = {
+                                        interests = if (option in interests) interests - option else interests + option
+                                    },
+                                    label = { Text(option) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                    Text("Ritmo da viagem", Modifier.padding(top = 8.dp),
+                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        tripPaceOptions.forEach { option ->
+                            FilterChip(
+                                selected = pace == option,
+                                onClick = { pace = option },
+                                label = { Text(option) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
                 if (error.isNotBlank()) Text(error, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
