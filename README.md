@@ -1,22 +1,27 @@
 # Mala & Rota
 
-Aplicação Android desenvolvida em Kotlin e Jetpack Compose para organizar viagens.
+Aplicação Android desenvolvida em Kotlin e Jetpack Compose para planear e organizar viagens.
 
-## O que já funciona
+## Funcionalidades
 
-- Criar e editar viagens num formulário com destino, datas, viajantes, transporte, alojamento e orçamento.
-- Validar datas, limite de 60 dias e número de viajantes.
-- Organizar atividades, artigos da mala e despesas.
-- Guardar os dados localmente com Room/SQLite.
-- Autenticar com Firebase Authentication e sincronizar viagens no Firestore quando há ligação à Internet.
-- Continuar a consultar e alterar dados locais sem ligação; as alterações pendentes são sincronizadas quando a ligação regressa.
-- Usar o tema verde da Mala & Rota.
+- Criar e editar viagens, com validação das datas, duração máxima de 60 dias e número de viajantes.
+- Guardar transporte, local de partida, alojamento, orçamento e distribuição por categorias.
+- Organizar atividades por dia e rever atividades quando a viagem é encurtada.
+- Gerar uma lista de bagagem baseada na duração, nos viajantes e no transporte; consultar sugestões meteorológicas quando existe previsão para as datas da viagem.
+- Procurar atrações, restaurantes e opções de alojamento registadas no OpenStreetMap. A pesquisa de alojamento não apresenta preços nem disponibilidade em tempo real.
+- Registar despesas e reservas, consultar a informação offline e ver o balanço da viagem.
+- Guardar os dados localmente com Room/SQLite. Com uma conta Firebase, sincronizar as viagens com o Firestore; as alterações offline ficam guardadas localmente e são sincronizadas quando a ligação regressa.
+
+## APIs usadas
+
+- **Open-Meteo** para geocodificação e previsão meteorológica. A previsão diária está disponível até 16 dias; fora desse período, a app informa que não pode apresentar uma previsão fiável para as datas da viagem.
+- **OpenStreetMap/Overpass API** para encontrar locais de interesse e alojamentos. Os resultados dependem dos dados comunitários disponíveis na zona.
 
 ## Configuração Firebase
 
-O projeto inclui `app/google-services.json` para apontar à aplicação Firebase usada no trabalho. As regras do Firestore estão em `firestore.rules`; para publicar alterações às regras, usa o Firebase CLI ou a consola Firebase.
+O projeto inclui `app/google-services.json` para a aplicação Firebase usada no trabalho. As regras do Firestore estão em [firestore.rules](firestore.rules) e limitam cada conta autenticada aos próprios documentos.
 
-## Abrir e executar
+## Abrir e compilar
 
 Abre a pasta do repositório no Android Studio e instala o Android SDK indicado pelo Gradle, se for pedido.
 
@@ -26,4 +31,4 @@ No Windows:
 .\gradlew.bat :app:assembleDebug
 ```
 
-A base de dados Room é local. O Firestore é uma cópia sincronizada para contas autenticadas; quando não há rede, a app continua a usar os dados locais.
+Room/SQLite é a base de dados local principal. O Firestore é a cópia online da conta autenticada; a app continua a usar os dados locais sem Internet.

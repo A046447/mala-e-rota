@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-enum class AppSection { HOME, BAG, EXPENSES }
+enum class AppSection { HOME, BAG, EXPENSES, RESERVATIONS }
 
 data class AppNavigation(val selected: AppSection, val onSelect: (AppSection) -> Unit)
 
@@ -36,6 +36,7 @@ internal fun AppBottomNavigation() {
             Triple(AppSection.HOME, "⌂", "Início"),
             Triple(AppSection.BAG, "✓", "Bagagem"),
             Triple(AppSection.EXPENSES, "€", "Despesas"),
+            Triple(AppSection.RESERVATIONS, "▣", "Reservas")
         ).forEach { (section, symbol, label) ->
             NavigationBarItem(
                 selected = navigation.selected == section,

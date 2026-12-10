@@ -22,18 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
-
-private val formDateFormats = listOf(
-    DateTimeFormatter.ISO_LOCAL_DATE,
-    DateTimeFormatter.ofPattern("dd/MM/yyyy")
-)
-
-private fun parseTripDate(value: String): LocalDate? = formDateFormats.firstNotNullOfOrNull { format ->
-    try { LocalDate.parse(value.trim(), format) } catch (_: DateTimeParseException) { null }
-}
 
 internal data class TripFormValues(
     val destination: String,

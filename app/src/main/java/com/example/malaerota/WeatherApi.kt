@@ -7,7 +7,6 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 
 internal data class WeatherConditions(
@@ -20,56 +19,15 @@ internal data class WeatherConditions(
     val weatherCode: Int,
 )
 
-data class PackingSuggestion(
-    val name: String,
-    val category: String,
-    val quantity: Int,
-    val reason: String,
+internal data class TripWeatherSummary(
+    val location: String,
+    val firstDay: String,
+    val lastDay: String,
+    val minimumC: Double,
+    val maximumC: Double,
+    val precipitationProbabilityMax: Int,
+    val weatherCode: Int,
 )
-
-/** Checklist based on trip duration, transport and the latest weather lookup. */
-internal fun packingSuggestions(trip: Trip, weather: WeatherConditions?): List<PackingSuggestion> {
-    val days = runCatching {
-        val start = LocalDate.parse(trip.departureDate)
-        val end = LocalDate.parse(trip.returnDate)
-        java.time.temporal.ChronoUnit.DAYS.between(start, end).toInt().plus(1).coerceIn(1, 60)
-    }.getOrDefault(1)
-    val suggestions = linkedMapOf<String, PackingSuggestion>()
-    fun add(name: String, category: String, quantity: Int = 1, reason: String) {
-        suggestions[name.lowercase()] = PackingSuggestion(name, category, quantity.coerceAtLeast(1), reason)
-    }
-
-    add("Documento de identificação", "Documentos", reason = "Essencial para a viagem")
-    add("Carregador do telemóvel", "Eletrónica", reason = "Útil durante toda a viagem")
-    add("Artigos de higiene", "Higiene", reason = "Quantidade ajustada a $days ${if (days == 1) "dia" else "dias"}")
-    add("Roupa interior", "Roupa", days, "Uma muda por dia")
-    add("Camisolas", "Roupa", ((days + 1) / 2).coerceAtLeast(1), "Quantidade ajustada à duração")
-
-    val transport = trip.transport.lowercase()
-    when {
-        "avi" in transport -> add("Bilhete ou cartão de embarque", "Documentos", reason = "Ter o bilhete acessível")
-        "comboio" in transport || "trem" in transport -> add("Bilhete de comboio", "Documentos", reason = "Ter o bilhete acessível")
-        "autocarro" in transport || "onibus" in transport || "ônibus" in transport -> add("Bilhete de autocarro", "Documentos", reason = "Ter o bilhete acessível")
-        "carro" in transport -> add("Carta de condução", "Documentos", reason = "Necessária para conduzir")
-    }
-
-    if (weather != null) {
-        if (weather.temperatureC >= 25) {
-            add("Protetor solar", "Higiene", reason = "Temperatura atual elevada no destino")
-            add("Boné ou chapéu", "Roupa", reason = "Ajuda a proteger do sol")
-        }
-        if (weather.temperatureC < 12 || weather.feelsLikeC < 10) {
-            add("Casaco quente", "Roupa", reason = "Temperatura atual baixa no destino")
-        }
-        if (weather.precipitationMm >= 0.5 || weather.weatherCode in setOf(51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99)) {
-            add("Guarda-chuva", "Outros", reason = "Há precipitação nas condições atuais")
-        }
-        if (weather.windKmh >= 35) {
-            add("Casaco corta-vento", "Roupa", reason = "Vento forte nas condições atuais")
-        }
-    }
-    return suggestions.values.toList()
-}
 
 /** Current weather lookup for trip destinations using Open-Meteo's public APIs. */
 internal object WeatherApi {
@@ -126,6 +84,55 @@ internal object WeatherApi {
         result
     }
 
+    /** Returns a trip-period forecast only when every trip day is inside Open-Meteo's 16-day horizon. */
+    suspend fun forecastForTrip(destination: String, startDate: String, endDate: String): TripWeatherSummary? =
+        withContext(Dispatchers.IO) {
+            val start = parseTripDate(startDate) ?: return@withContext null
+            val end = parseTripDate(endDate) ?: return@withContext null
+            val today = java.time.LocalDate.now()
+            if (start.isBefore(today) || end.isAfter(today.plusDays(15))) return@withContext null
+
+            val query = destination.trim()
+            require(query.isNotEmpty()) { "Indica um destino para consultar a previsão." }
+            val encodedQuery = URLEncoder.encode(query, "UTF-8")
+            val geocoding = getJson(
+                "https://geocoding-api.open-meteo.com/v1/search" +
+                    "?name=$encodedQuery&count=1&language=pt&format=json"
+            )
+            val place = geocoding.optJSONArray("results")?.optJSONObject(0)
+                ?: throw IOException("Não encontrei esse destino. Experimenta indicar também o país.")
+            val locationName = listOf(place.optString("name"), place.optString("country"))
+                .filter { it.isNotBlank() }.distinct().joinToString(", ").ifBlank { query }
+            val forecast = getJson(
+                "https://api.open-meteo.com/v1/forecast" +
+                    "?latitude=${place.getDouble("latitude")}&longitude=${place.getDouble("longitude")}" +
+                    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+                    "&forecast_days=16&timezone=auto"
+            )
+            val daily = forecast.optJSONObject("daily") ?: return@withContext null
+            val dates = daily.optJSONArray("time") ?: return@withContext null
+            val selected = (0 until dates.length()).mapNotNull { index ->
+                val date = dates.optString(index)
+                if (date < startDate || date > endDate) return@mapNotNull null
+                val min = daily.optJSONArray("temperature_2m_min")?.optDouble(index) ?: return@mapNotNull null
+                val max = daily.optJSONArray("temperature_2m_max")?.optDouble(index) ?: return@mapNotNull null
+                val rain = daily.optJSONArray("precipitation_probability_max")?.optInt(index) ?: 0
+                val code = daily.optJSONArray("weather_code")?.optInt(index) ?: -1
+                listOf(min, max, rain.toDouble(), code.toDouble())
+            }
+            val tripDays = java.time.temporal.ChronoUnit.DAYS.between(start, end).toInt() + 1
+            if (selected.size != tripDays) return@withContext null
+            TripWeatherSummary(
+                location = locationName,
+                firstDay = startDate,
+                lastDay = endDate,
+                minimumC = selected.minOf { it[0] },
+                maximumC = selected.maxOf { it[1] },
+                precipitationProbabilityMax = selected.maxOf { it[2].toInt() },
+                weatherCode = selected.maxByOrNull { it[2] }?.get(3)?.toInt() ?: selected.first()[3].toInt(),
+            )
+        }
+
     private fun getJson(address: String): JSONObject {
         val connection = (URL(address).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
@@ -163,6 +170,5 @@ internal fun weatherDescription(code: Int): String = when (code) {
     95, 96, 99 -> "Trovoada"
     else -> "Condição meteorológica variável"
 }
-
 
 
